@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Captain IB — SMC Assassin</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            gold:    '#D4AF37',
+            'gold-dark': '#b8941e',
+            army:    '#4B5320',
+            charcoal:'#1a1a1a',
+            card:    '#1c1c1c',
+            cardalt: '#1f1f1f',
+          },
+          fontFamily: {
+            display: ['Oswald', 'sans-serif'],
+            body:    ['Rajdhani', 'sans-serif'],
+            serif:   ['"Source Serif 4"', 'serif'],
+          },
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Oswald:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet" />
+
+  <style>
+    html { scroll-behavior: smooth; }
+    * { box-sizing: border-box; }
+    ::selection { background: #D4AF37; color: #1a1a1a; }
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: #1a1a1a; }
+    ::-webkit-scrollbar-thumb { background: #D4AF37; border-radius: 2px; }
+
+    /* Portrait glow animation */
+    .portrait-glow {
+      border: 3px solid #D4AF37;
+      border-radius: 9999px;
+      box-shadow: 0 0 18px 4px #D4AF3766, 0 0 50px 12px #D4AF3733, 0 0 90px 20px #D4AF3711;
+      animation: pulseGlow 3s ease-in-out infinite;
+    }
+    @keyframes pulseGlow {
+      0%,100% { box-shadow: 0 0 18px 4px #D4AF3766, 0 0 50px 12px #D4AF3733, 0 0 90px 20px #D4AF3711; }
+      50%      { box-shadow: 0 0 28px 8px #D4AF3799, 0 0 70px 20px #D4AF3755, 0 0 110px 30px #D4AF3722; }
+    }
+
+    /* Scroll bounce */
+    .scroll-cue { animation: bounce 2s ease-in-out infinite; }
+    @keyframes bounce {
+      0%,100% { transform: translateX(-50%) translateY(0); }
+      50%      { transform: translateX(-50%) translateY(7px); }
+    }
+
+    /* Nav underline hover */
+    .nav-link { position: relative; }
+    .nav-link::after {
+      content: ''; position: absolute; bottom: -2px; left: 0; right: 0;
+      height: 1px; background: #D4AF37;
+      transform: scaleX(0); transition: transform 0.25s;
+    }
+    .nav-link:hover { color: #D4AF37; }
+    .nav-link:hover::after { transform: scaleX(1); }
+
+    /* Section divider */
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #4B5320, #D4AF37, #4B5320, transparent);
+    }
+
+    /* Hero background */
+    .hero-bg {
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 0%, rgba(75,83,32,0.27) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 40% at 80% 80%, rgba(212,175,55,0.07) 0%, transparent 60%),
+        #111111;
+    }
+
+    /* About card left-gold border */
+    .about-card {
+      background: linear-gradient(135deg,#1f1f1f,#232820);
+      border: 1px solid rgba(75,83,32,0.27);
+      border-left: 3px solid #D4AF37;
+      border-radius: 4px;
+    }
+
+    /* Experience card top gold bar */
+    .exp-card {
+      background: linear-gradient(135deg,#1c1e18,#1f211c);
+      border: 1px solid rgba(75,83,32,0.4);
+      border-radius: 4px;
+      position: relative;
+      overflow: hidden;
+    }
+    .exp-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, #4B5320, #D4AF37, #4B5320);
+    }
+
+    /* Social card hover */
+    .social-card {
+      background: #1c1c1c; border: 1px solid #333; border-radius: 6px;
+      text-decoration: none; color: #e8e0d0;
+      display: flex; flex-direction: column; align-items: center;
+      gap: 0.55rem; padding: 1.1rem 0.7rem;
+      transition: transform 0.25s, border-color 0.25s;
+      position: relative; overflow: hidden;
+    }
+    .social-card::before {
+      content: ''; position: absolute; inset: 0;
+      background: var(--hc); opacity: 0; transition: opacity 0.25s;
+    }
+    .social-card:hover { transform: translateY(-4px); border-color: var(--hc); }
+    .social-card:hover::before { opacity: 0.08; }
+    .social-card > * { position: relative; z-index: 1; }
+
+    /* Form inputs */
+    .form-input {
+      background: #1c1c1c; border: 1px solid #333; border-radius: 4px;
+      color: #e8e0d0; padding: 0.72rem 1rem; width: 100%;
+      font-family: 'Rajdhani', sans-serif; font-size: 1rem;
+      outline: none; transition: border-color 0.2s;
+    }
+    .form-input:focus { border-color: #D4AF37; }
+    .form-input::placeholder { color: #555; }
+    textarea.form-input { resize: vertical; }
+
+    /* Gold button */
+    .btn-gold {
+      background: linear-gradient(135deg,#D4AF37,#b8941e);
+      color: #1a1a1a; border: none; padding: 0.85rem 2.4rem;
+      font-family: 'Oswald',sans-serif; font-size: 0.88rem;
+      letter-spacing: 0.18em; text-transform: uppercase; font-weight: 600;
+      cursor: pointer; border-radius: 3px; transition: all 0.2s;
+    }
+    .btn-gold:hover { background: linear-gradient(135deg,#e8c94a,#D4AF37); transform: translateY(-1px); }
+
+    /* Tag chips */
+    .tag {
+      display: inline-block;
+      background: rgba(75,83,32,0.13); border: 1px solid rgba(75,83,32,0.53);
+      color: #8a9a60; font-size: 0.68rem; letter-spacing: 0.12em;
+      text-transform: uppercase; padding: 0.18rem 0.55rem; border-radius: 2px;
+      font-family: 'Oswald', sans-serif;
+    }
+
+    /* Exp tile */
+    .exp-tile {
+      padding: 1rem; background: #181a15;
+      border-radius: 3px; border-left: 2px solid #4B5320;
+    }
+
+    /* Form card */
+    .form-card {
+      background: #1c1c1c; border: 1px solid #2a2a2a; border-radius: 6px;
+      padding: 2rem; position: relative; overflow: hidden;
+    }
+    .form-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, #4B5320, #D4AF37, #4B5320);
+    }
+  </style>
+</head>
+
+<body class="bg-charcoal text-[#e8e0d0] font-body min-h-screen">
+
+<!-- ===== STICKY HEADER ===== -->
+<header id="site-header" class="fixed top-0 left-0 right-0 z-50 px-6 transition-all duration-300">
+  <div class="max-w-[1100px] mx-auto h-[60px] flex items-center justify-between">
+
+    <!-- Brand -->
+    <span class="font-display font-bold text-gold tracking-[0.2em] text-[1.05rem]">CAPTAIN IB</span>
+
+    <!-- Desktop Nav -->
+    <nav class="hidden sm:flex gap-1">
+      <a href="#about"      class="nav-link font-display font-medium text-[#b8b0a0] tracking-[0.15em] uppercase text-[0.82rem] px-3 py-1 transition-colors duration-200">About Me</a>
+      <a href="#experience" class="nav-link font-display font-medium text-[#b8b0a0] tracking-[0.15em] uppercase text-[0.82rem] px-3 py-1 transition-colors duration-200">Experience</a>
+      <a href="#contact"    class="nav-link font-display font-medium text-[#b8b0a0] tracking-[0.15em] uppercase text-[0.82rem] px-3 py-1 transition-colors duration-200">Contact Me</a>
+    </nav>
+
+    <!-- Hamburger -->
+    <button id="hamburger" class="sm:hidden text-gold p-2" aria-label="Menu">
+      <svg id="ico-menu" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      <svg id="ico-close" style="display:none" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+
+  <!-- Mobile menu -->
+  <div id="mobile-menu" class="hidden bg-[#111] border-t border-[#D4AF3733]">
+    <a href="#about"      class="block font-display text-[#b8b0a0] uppercase tracking-[0.15em] px-6 py-3 border-b border-[#1e1e1e] hover:text-gold transition-colors">About Me</a>
+    <a href="#experience" class="block font-display text-[#b8b0a0] uppercase tracking-[0.15em] px-6 py-3 border-b border-[#1e1e1e] hover:text-gold transition-colors">Experience</a>
+    <a href="#contact"    class="block font-display text-[#b8b0a0] uppercase tracking-[0.15em] px-6 py-3 hover:text-gold transition-colors">Contact Me</a>
+  </div>
+</header>
+
+
+<!-- ===== HERO ===== -->
+<section id="hero" class="hero-bg min-h-screen flex flex-col items-center justify-center px-6 pt-20 pb-16 text-center relative">
+
+  <!-- Portrait -->
+  <div class="relative mb-8">
+    <div class="absolute inset-[-16px] rounded-full" style="background:radial-gradient(circle,rgba(212,175,55,0.13) 0%,transparent 70%)"></div>
+    <img src="data:image/jpeg;base64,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"
+         alt="Captain IB"
+         class="portrait-glow relative block object-cover rounded-full"
+         style="width:clamp(160px,40vw,220px);height:clamp(160px,40vw,220px)" />
+  </div>
+
+  <!-- Name -->
+  <h1 class="font-display font-bold uppercase leading-none mb-2 tracking-[0.08em] text-white"
+      style="font-size:clamp(2.8rem,8vw,5.5rem)">
+    CAPTAIN<span class="text-gold"> IB</span>
+  </h1>
+
+  <!-- Rank row -->
+  <div class="flex items-center gap-4 mb-5 flex-wrap justify-center">
+    <div class="w-10 h-px" style="background:linear-gradient(90deg,transparent,#4B5320)"></div>
+    <span class="font-display text-army tracking-[0.25em] uppercase text-[0.78rem]">SMC ASSASSIN</span>
+    <div class="w-10 h-px" style="background:linear-gradient(90deg,#4B5320,transparent)"></div>
+  </div>
+
+  <!-- Bio -->
+  <p class="font-serif italic font-light text-[#8a8070] leading-relaxed max-w-[500px]"
+     style="font-size:clamp(0.75rem,2vw,0.88rem)">
+    &ldquo;SAY LESS &nbsp;&middot;&nbsp; TRADE WITH ME &nbsp;&middot;&nbsp; Nothing in life is promised, Except Death.&rdquo;
+  </p>
+
+  <!-- Stats -->
+  <div class="flex gap-4 mt-10 flex-wrap justify-center">
+    <div class="text-center px-4 py-5 bg-[#1c1e18] border border-[rgba(75,83,32,0.27)] rounded min-w-[90px]">
+      <div class="font-display font-bold text-gold text-[1.6rem]">14K+</div>
+      <div class="text-[0.63rem] tracking-[0.14em] text-[#666] uppercase mt-0.5">Followers</div>
+    </div>
+    <div class="text-center px-4 py-5 bg-[#1c1e18] border border-[rgba(75,83,32,0.27)] rounded min-w-[90px]">
+      <div class="font-display font-bold text-gold text-[1.6rem]">5+</div>
+      <div class="text-[0.63rem] tracking-[0.14em] text-[#666] uppercase mt-0.5">Yrs Experience</div>
+    </div>
+    <div class="text-center px-4 py-5 bg-[#1c1e18] border border-[rgba(75,83,32,0.27)] rounded min-w-[90px]">
+      <div class="font-display font-bold text-gold text-[1.6rem]">SMC</div>
+      <div class="text-[0.63rem] tracking-[0.14em] text-[#666] uppercase mt-0.5">Specialist</div>
+    </div>
+  </div>
+
+  <!-- Scroll cue -->
+  <a href="#about" class="scroll-cue absolute bottom-8 left-1/2 flex flex-col items-center no-underline">
+    <span class="text-army text-[0.58rem] tracking-[0.2em] uppercase mb-1">Scroll</span>
+    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(212,175,55,0.45)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+  </a>
+</section>
+
+<div class="divider"></div>
+
+
+<!-- ===== ABOUT ME ===== -->
+<section id="about" class="py-20 px-6 max-w-[900px] mx-auto">
+
+  <!-- Heading -->
+  <div class="flex items-center gap-4 mb-10">
+    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    <h2 class="font-display font-semibold text-gold tracking-[0.3em] uppercase text-[0.78rem]">About Me</h2>
+    <div class="flex-1 h-px" style="background:linear-gradient(90deg,rgba(212,175,55,0.27),transparent)"></div>
+  </div>
+
+  <!-- Card -->
+  <div class="about-card p-8 pl-9">
+    <div class="flex flex-wrap gap-2 mb-6">
+      <span class="tag">SMC Assassin</span>
+      <span class="tag">Price Action</span>
+      <span class="tag">Institutional Flow</span>
+      <span class="tag">XAUUSD</span>
+      <span class="tag">Crypto</span>
+    </div>
+    <p class="font-serif font-light leading-[1.9] text-[1.01rem] text-[#c8c0b0]">
+      Captain IB is a sharp and no-nonsense SMC Assassin in the forex and trading space. Specializing in
+      <strong class="text-gold font-semibold">Smart Money Concepts (SMC)</strong>, he breaks down price action, institutional order flow, and high-probability setups with a straightforward, &ldquo;say less&rdquo; approach.
+    </p>
+    <p class="font-serif font-light leading-[1.9] text-[1.01rem] text-[#c8c0b0] mt-4">
+      Known for sharing practical trading tips &mdash; especially profitable pairs for SMC traders, real talk on challenging moves in assets like
+      <strong class="text-gold font-semibold">XAUUSD (Gold)</strong>, and the impact of macro events (including politics) on the market &mdash; Captain IB keeps his community focused on what actually moves the charts.
+    </p>
+    <p class="font-serif font-light leading-[1.9] text-[1.01rem] text-[#c8c0b0] mt-4">
+      With over <strong class="text-gold">14,000 followers</strong>, he&rsquo;s built a reputation for being direct, motivational, and real. Whether he&rsquo;s calling out weak price action, celebrating other traders&rsquo; wins, or reminding everyone that &ldquo;nothing in life is promised except death,&rdquo; his vibe is consistent:
+      <em class="text-[#8a9a60]">trade smart, stay disciplined, and keep it simple.</em>
+    </p>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+
+<!-- ===== EXPERIENCE ===== -->
+<section id="experience" class="py-20 px-6 max-w-[900px] mx-auto">
+
+  <!-- Heading -->
+  <div class="flex items-center gap-4 mb-10">
+    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+    <h2 class="font-display font-semibold text-gold tracking-[0.3em] uppercase text-[0.78rem]">Experience</h2>
+    <div class="flex-1 h-px" style="background:linear-gradient(90deg,rgba(212,175,55,0.27),transparent)"></div>
+  </div>
+
+  <!-- Card -->
+  <div class="exp-card p-8">
+    <div class="flex flex-wrap gap-2 mb-6">
+      <span class="tag">5+ Years</span>
+      <span class="tag">Forex</span>
+      <span class="tag">Crypto</span>
+      <span class="tag">XAUUSD</span>
+      <span class="tag">BTC</span>
+      <span class="tag">Price Action</span>
+      <span class="tag">SMC</span>
+    </div>
+
+    <!-- Tiles grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+      <div class="exp-tile">
+        <div class="text-gold text-xs mb-1.5">&#9650;</div>
+        <div class="font-display font-semibold text-[0.84rem] tracking-wide text-[#e8e0d0] mb-1">Market Cycles</div>
+        <div class="text-[0.77rem] text-[#667] leading-relaxed">Multiple volatile cycles navigated successfully</div>
+      </div>
+      <div class="exp-tile">
+        <div class="text-gold text-xs mb-1.5">&#9670;</div>
+        <div class="font-display font-semibold text-[0.84rem] tracking-wide text-[#e8e0d0] mb-1">SMC Strategy</div>
+        <div class="text-[0.77rem] text-[#667] leading-relaxed">Refined institutional-grade Smart Money Concepts</div>
+      </div>
+      <div class="exp-tile">
+        <div class="text-gold text-xs mb-1.5">&#9679;</div>
+        <div class="font-display font-semibold text-[0.84rem] tracking-wide text-[#e8e0d0] mb-1">Liquidity Engineering</div>
+        <div class="text-[0.77rem] text-[#667] leading-relaxed">Deep expertise in order flow &amp; market structure</div>
+      </div>
+      <div class="exp-tile">
+        <div class="text-gold text-xs mb-1.5">&#9632;</div>
+        <div class="font-display font-semibold text-[0.84rem] tracking-wide text-[#e8e0d0] mb-1">Full-Time Trader</div>
+        <div class="text-[0.77rem] text-[#667] leading-relaxed">Consistent track record of actionable insights</div>
+      </div>
+    </div>
+
+    <p class="font-serif font-light leading-[1.9] text-[1.01rem] text-[#c8c0b0]">
+      Seasoned trader with <strong class="text-gold">5+ years</strong> of hands-on experience in the forex and cryptocurrency markets. Specializes in
+      <strong class="text-gold">Smart Money Concepts (SMC)</strong> and pure price action trading, with strong expertise in institutional order flow, liquidity engineering, and market structure analysis.
+    </p>
+    <p class="font-serif font-light leading-[1.9] text-[1.01rem] text-[#c8c0b0] mt-4">
+      Has successfully traded through multiple market cycles and high-volatility conditions across major instruments including
+      <strong class="text-gold">XAUUSD (Gold), BTC</strong>, and various crypto pairs. Demonstrates deep understanding of the typical trader journey, having endured the common multi-year struggle phase before achieving consistency through refined SMC strategies.
+    </p>
+    <p class="font-serif font-light leading-[1.9] text-[1.01rem] text-[#c8c0b0] mt-4">
+      Advocates for crypto-focused trading as a more structured and peaceful approach. Actively trades full-time with a consistent track record of delivering
+      <em class="text-[#8a9a60]">precise pair recommendations and actionable market insights.</em>
+    </p>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+
+<!-- ===== CONTACT ===== -->
+<section id="contact" class="py-20 px-6 max-w-[900px] mx-auto">
+
+  <!-- Heading -->
+  <div class="flex items-center gap-4 mb-10">
+    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.38a2 2 0 0 1 2-2.18h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 8.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+    <h2 class="font-display font-semibold text-gold tracking-[0.3em] uppercase text-[0.78rem]">Contact Me</h2>
+    <div class="flex-1 h-px" style="background:linear-gradient(90deg,rgba(212,175,55,0.27),transparent)"></div>
+  </div>
+
+  <!-- Social Grid -->
+  <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 mb-12">
+
+    <a href="https://wa.me/23409016974874" target="_blank" rel="noopener noreferrer"
+       class="social-card" style="--hc:#25D366">
+      <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#25D366" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span class="font-display font-semibold text-[0.78rem] tracking-wide">WhatsApp</span>
+      <span class="text-[0.62rem] text-[#666]">Chat &amp; Signals</span>
+    </a>
+
+    <a href="https://t.me/ibfreetradingsignals" target="_blank" rel="noopener noreferrer"
+       class="social-card" style="--hc:#0088CC">
+      <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0088CC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      <span class="font-display font-semibold text-[0.78rem] tracking-wide">Telegram</span>
+      <span class="text-[0.62rem] text-[#666]">Free Signals</span>
+    </a>
+
+    <a href="https://ibacademy.ng/" target="_blank" rel="noopener noreferrer"
+       class="social-card" style="--hc:#D4AF37">
+      <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span class="font-display font-semibold text-[0.78rem] tracking-wide">Academy</span>
+      <span class="text-[0.62rem] text-[#666]">IB Academy</span>
+    </a>
+
+    <a href="https://x.com/captainib_" target="_blank" rel="noopener noreferrer"
+       class="social-card" style="--hc:#1DA1F2">
+      <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1DA1F2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l16 16M20 4L4 20"/></svg>
+      <span class="font-display font-semibold text-[0.78rem] tracking-wide">X (Twitter)</span>
+      <span class="text-[0.62rem] text-[#666]">Market Thoughts</span>
+    </a>
+
+    <a href="https://youtube.com/@captainib-fx?si=gQjm8VAkvdmDPzQl" target="_blank" rel="noopener noreferrer"
+       class="social-card" style="--hc:#FF0000">
+      <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FF0000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46A2.78 2.78 0 0 0 1.46 6.42 29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58 2.78 2.78 0 0 0 1.95 1.96C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.96-1.96A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02"/></svg>
+      <span class="font-display font-semibold text-[0.78rem] tracking-wide">YouTube</span>
+      <span class="text-[0.62rem] text-[#666]">Video Content</span>
+    </a>
+
+    <a href="https://www.instagram.com/captain_i_b" target="_blank" rel="noopener noreferrer"
+       class="social-card" style="--hc:#E1306C">
+      <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E1306C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+      <span class="font-display font-semibold text-[0.78rem] tracking-wide">Instagram</span>
+      <span class="text-[0.62rem] text-[#666]">Daily Updates</span>
+    </a>
+
+    <a href="https://www.tiktok.com/@captainib" target="_blank" rel="noopener noreferrer"
+       class="social-card" style="--hc:#69C9D0">
+      <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#69C9D0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>
+      <span class="font-display font-semibold text-[0.78rem] tracking-wide">TikTok</span>
+      <span class="text-[0.62rem] text-[#666]">Short Clips</span>
+    </a>
+
+  </div>
+
+  <!-- Contact Form -->
+  <div class="form-card">
+    <h3 class="font-display font-semibold text-gold tracking-[0.2em] uppercase text-[0.98rem] mb-6">Send a Signal</h3>
+    <div class="flex flex-col gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="flex flex-col gap-1.5">
+          <label class="font-display text-[0.63rem] tracking-[0.15em] uppercase text-[#666]" for="f-name">Name</label>
+          <input id="f-name" class="form-input" type="text" placeholder="Your name" />
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <label class="font-display text-[0.63rem] tracking-[0.15em] uppercase text-[#666]" for="f-email">Email</label>
+          <input id="f-email" class="form-input" type="email" placeholder="your@email.com" />
+        </div>
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <label class="font-display text-[0.63rem] tracking-[0.15em] uppercase text-[#666]" for="f-msg">Message</label>
+        <textarea id="f-msg" class="form-input" rows="5" placeholder="Your message or inquiry..."></textarea>
+      </div>
+      <div class="flex items-center gap-6 flex-wrap mt-1">
+        <button class="btn-gold" onclick="handleSend()">Send Message</button>
+        <span id="sent-msg" class="hidden font-display text-[#8a9a60] tracking-[0.1em] text-sm">
+          Message sent &mdash; say less.
+        </span>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+
+<!-- ===== FOOTER ===== -->
+<footer class="border-t border-[#2a2a2a] py-8 px-6 text-center">
+  <div class="font-display font-bold text-gold tracking-[0.25em] text-[1.05rem] mb-2">CAPTAIN IB</div>
+  <p class="text-[0.63rem] tracking-[0.15em] text-[#444] uppercase">
+    SMC Assassin &nbsp;&middot;&nbsp; Forex &amp; Crypto &nbsp;&middot;&nbsp; Nothing in life is promised, Except Death.
+  </p>
+</footer>
+
+
+<script>
+  /* ---- Sticky header ---- */
+  window.addEventListener('scroll', () => {
+    const h = document.getElementById('site-header');
+    if (window.scrollY > 40) {
+      h.style.background = 'rgba(17,17,17,0.97)';
+      h.style.borderBottom = '1px solid rgba(212,175,55,0.2)';
+      h.style.backdropFilter = 'blur(12px)';
+    } else {
+      h.style.background = 'transparent';
+      h.style.borderBottom = '1px solid transparent';
+      h.style.backdropFilter = 'none';
+    }
+  });
+
+  /* ---- Hamburger ---- */
+  document.getElementById('hamburger').addEventListener('click', () => {
+    const menu = document.getElementById('mobile-menu');
+    const open = menu.classList.toggle('hidden');
+    document.getElementById('ico-menu').style.display  = open  ? 'block' : 'none';
+    document.getElementById('ico-close').style.display = !open ? 'block' : 'none';
+  });
+
+  /* ---- Close mobile menu on link tap ---- */
+  document.querySelectorAll('#mobile-menu a').forEach(a => {
+    a.addEventListener('click', () => {
+      document.getElementById('mobile-menu').classList.add('hidden');
+      document.getElementById('ico-menu').style.display  = 'block';
+      document.getElementById('ico-close').style.display = 'none';
+    });
+  });
+
+  /* ---- Smooth scroll for ALL anchor links ---- */
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const t = document.querySelector(a.getAttribute('href'));
+      if (t) { e.preventDefault(); t.scrollIntoView({ behavior: 'smooth' }); }
+    });
+  });
+
+  /* ---- Contact form ---- */
+  function handleSend() {
+    const name  = document.getElementById('f-name').value.trim();
+    const email = document.getElementById('f-email').value.trim();
+    const msg   = document.getElementById('f-msg').value.trim();
+    if (!name && !email && !msg) return;
+    document.getElementById('f-name').value  = '';
+    document.getElementById('f-email').value = '';
+    document.getElementById('f-msg').value   = '';
+    const el = document.getElementById('sent-msg');
+    el.classList.remove('hidden');
+    setTimeout(() => el.classList.add('hidden'), 3500);
+  }
+</script>
+
+</body>
+</html>
